@@ -2,21 +2,25 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PlusCircle, Gift, StickyNote, Smile, Mic } from 'lucide-react';
 import { socketService } from '@services/socket';
+import { useChatStore } from '@stores/useChatStore';
 
 const MessageInput = () => {
     const [message, setMessage] = useState('');
-    const { groupId } = useParams();
+    const { channelId, serverId } = useParams();
+    const { currentChannel } = useChatStore();
 
     const handleSend = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!message.trim() || !groupId) return;
+        if (!message.trim() || !channelId) return;
 
         socketService.emit('send_message', {
-            groupId,
+            channelId,
             content: message
         });
         setMessage('');
     };
+
+    const placeholder = serverId === 'me' ? 'Message @user' : `Message #${(currentChannel as any)?.name || 'channel'}`;
 
     return (
         <div className="px-4 pb-6 pt-2">
@@ -29,7 +33,7 @@ const MessageInput = () => {
                     type="text"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Message in group"
+                    placeholder={placeholder}
                     className="flex-1 bg-transparent border-none outline-none text-[15px] text-gray-200"
                 />
 

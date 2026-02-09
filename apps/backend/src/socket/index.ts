@@ -21,30 +21,39 @@ export const setupSocketHandlers = (io: Server) => {
         const user = (socket as any).user;
         console.log('User connected:', user.userId);
 
-        socket.on('join_group', (groupId: string) => {
-            socket.join(`group:${groupId}`);
-            console.log(`User ${user.userId} joined group ${groupId}`);
+        // Join personal user room to receive private notifications
+        socket.join(`user:${user.userId}`);
+
+        socket.on('join_server', (serverId: string) => {
+            socket.join(`server:${serverId}`);
+            console.log(`User ${user.userId} joined server ${serverId}`);
         });
 
-        socket.on('send_message', async (data) => {
+        socket.on('join_channel', (channelId: string) => {
+            socket.join(`channel:${channelId}`);
+            console.log(`User ${user.userId} joined channel ${channelId}`);
+        });
+
+        socket.on('send_message', async (data: { channelId: string; content: string }) => {
             try {
                 const dbUser = await UserModel.findById(user.userId);
                 const newMessage = await MessageModel.create({
-                    groupId: data.groupId,
+                    channelId: data.channelId,
                     senderId: user.userId,
                     content: data.content,
                 });
 
                 const messageDto: Message = {
                     id: newMessage._id.toString(),
-                    groupId: data.groupId,
+                    channelId: data.channelId,
                     senderId: user.userId,
                     senderName: dbUser?.username || 'Unknown',
                     content: data.content,
                     createdAt: newMessage.createdAt.toISOString(),
                 };
 
-                io.to(`group:${data.groupId}`).emit('new_message', messageDto);
+                console.log(`Emitting new_message to channel:${data.channelId}`, messageDto);
+                io.to(`channel:${data.channelId}`).emit('new_message', messageDto);
             } catch (err) {
                 console.error('Socket message error:', err);
             }

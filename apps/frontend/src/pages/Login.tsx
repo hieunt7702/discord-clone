@@ -29,13 +29,13 @@ const Login = () => {
         const left = (window.innerWidth - width) / 2;
         const top = (window.innerHeight - height) / 2;
         const popup = window.open(
-            `http://localhost:5000/api/auth/${provider}`,
+            `http://localhost:5050/api/auth/${provider}`,
             `Login with ${provider}`,
             `width=${width},height=${height},top=${top},left=${left}`
         );
 
         window.addEventListener('message', (event) => {
-            if (event.origin !== 'http://localhost:5000') return;
+            if (event.origin !== 'http://localhost:5050') return;
             if (event.data.token) {
                 login(event.data.user, event.data.token, event.data.expiresIn);
                 navigate('/');

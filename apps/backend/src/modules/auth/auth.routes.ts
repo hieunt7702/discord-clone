@@ -26,7 +26,7 @@ router.post('/register', async (req, res) => {
 
 // Login
 router.post('/login', (req, res, next) => {
-    passport.authenticate('local', { session: false }, (err, user, info) => {
+    passport.authenticate('local', { session: false }, (err: any, user: any, info: any) => {
         if (err || !user) return res.status(400).json({ message: info?.message || 'Login failed' });
 
         const token = generateToken(user.id, user.email);

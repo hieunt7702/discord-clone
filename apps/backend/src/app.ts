@@ -8,6 +8,9 @@ import passport from 'passport';
 import '@config/passport';
 import { setupSocketHandlers } from '@socket/index';
 import authRoutes from '@modules/auth/auth.routes';
+import userRoutes from '@modules/auth/user.routes';
+import channelRoutes from '@modules/groups/channel.routes';
+import inviteRoutes from '@modules/groups/invite.routes';
 import groupRoutes from '@modules/groups/group.routes';
 
 dotenv.config();
@@ -21,12 +24,17 @@ const io = new Server(server, {
     },
 });
 
+app.set('io', io);
+
 app.use(cors());
 app.use(express.json());
 app.use(passport.initialize());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/channels', channelRoutes);
+app.use('/api/invites', inviteRoutes);
 app.use('/api/groups', groupRoutes);
 
 app.get('/', (req, res) => {
@@ -36,7 +44,7 @@ app.get('/', (req, res) => {
 // Socket handlers
 setupSocketHandlers(io);
 
-const PORT = parseInt(process.env.PORT || '5000');
+const PORT = parseInt(process.env.PORT || '5050');
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/discord-clone';
 
 mongoose

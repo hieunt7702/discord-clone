@@ -1,7 +1,7 @@
 import { io, Socket } from 'socket.io-client';
 import { SocketEvents } from '@discord-clone/shared-types';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5050';
 
 class SocketService {
     public socket: Socket | null = null;
@@ -36,6 +36,12 @@ class SocketService {
     on<K extends keyof SocketEvents>(event: K, callback: SocketEvents[K]) {
         if (this.socket) {
             this.socket.on(event as string, callback as any);
+        }
+    }
+
+    off<K extends keyof SocketEvents>(event: K, callback: SocketEvents[K]) {
+        if (this.socket) {
+            this.socket.off(event as string, callback as any);
         }
     }
 }

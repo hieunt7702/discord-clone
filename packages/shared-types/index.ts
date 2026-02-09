@@ -6,17 +6,26 @@ export interface User {
   status: 'online' | 'offline' | 'idle' | 'dnd';
 }
 
-export interface Group {
+export interface Server {
   id: string;
   name: string;
   ownerId: string;
   members: string[]; // User IDs
+  channels: string[]; // Channel IDs
+  createdAt: string;
+}
+
+export interface Channel {
+  id: string;
+  serverId: string;
+  name: string;
+  type: 'text' | 'voice';
   createdAt: string;
 }
 
 export interface Message {
   id: string;
-  groupId: string;
+  channelId: string;
   senderId: string;
   senderName: string;
   content: string;
@@ -32,10 +41,13 @@ export interface AuthResponse {
 export interface SocketEvents {
   // Server to Client
   'new_message': (message: Message) => void;
-  'group_update': (group: Group) => void;
+  'server_update': (server: Server) => void;
+  'channel_update': (channel: Channel) => void;
+  'member_added': (data: { serverId: string; server: Server }) => void;
 
   // Client to Server
-  'join_group': (groupId: string) => void;
-  'send_message': (data: { groupId: string; content: string }) => void;
+  'join_server': (serverId: string) => void;
+  'join_channel': (channelId: string) => void;
+  'send_message': (data: { channelId: string; content: string }) => void;
 }
 

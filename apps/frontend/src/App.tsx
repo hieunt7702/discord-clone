@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from '@pages/Login';
 import Register from '@pages/Register';
 import Server from '@pages/Server';
+import InviteHandler from '@pages/InviteHandler';
 import { useAuthStore } from '@stores/useAuthStore';
 import { useSocket } from '@hooks/useSocket';
 
@@ -13,18 +14,20 @@ function App() {
         hydrate();
     }, [hydrate]);
 
-    useSocket(); // Initialize socket connection when authenticated
-
     return (
         <div className="h-screen w-full">
             <Routes>
                 <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" />} />
                 <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/" />} />
                 <Route
-                    path="/groups/:groupId?"
+                    path="/servers/:serverId?/:channelId?"
                     element={isAuthenticated ? <Server /> : <Navigate to="/login" />}
                 />
-                <Route path="/" element={<Navigate to="/groups/me" />} />
+                <Route
+                    path="/invite/:code"
+                    element={isAuthenticated ? <InviteHandler /> : <Navigate to="/login" />}
+                />
+                <Route path="/" element={<Navigate to="/servers/me" />} />
             </Routes>
         </div>
     );

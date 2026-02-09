@@ -5,6 +5,7 @@ import User from '@models/User';
 import Server from '@models/Server';
 import Channel from '@models/Channel';
 import Message from '@models/Message';
+import Group from '@models/Group';
 
 dotenv.config();
 
@@ -20,6 +21,7 @@ const seedDatabase = async () => {
         await Server.deleteMany({});
         await Channel.deleteMany({});
         await Message.deleteMany({});
+        await Group.deleteMany({});
         console.log('Cleared existing data.');
 
         // 1. Create Users
@@ -50,7 +52,15 @@ const seedDatabase = async () => {
         ]);
         console.log(`Created ${users.length} users.`);
 
-        // 2. Create a Server
+        // 2. Create a Group
+        const group = await Group.create({
+            name: 'Discord Clone Developers',
+            ownerId: users[0]._id,
+            members: [users[0]._id, users[1]._id, users[2]._id]
+        });
+        console.log(`Created group: ${group.name}`);
+
+        // 3. Create a Server (Legacy/Planned)
         const server = await Server.create({
             name: 'Community Hub',
             ownerId: users[0]._id,
@@ -59,7 +69,7 @@ const seedDatabase = async () => {
         });
         console.log(`Created server: ${server.name}`);
 
-        // 3. Create Channels
+        // 4. Create Channels (Legacy/Planned)
         const channels = await Channel.create([
             { name: 'general', serverId: server._id, type: 'text' },
             { name: 'announcements', serverId: server._id, type: 'text' },
@@ -67,19 +77,17 @@ const seedDatabase = async () => {
         ]);
         console.log(`Created ${channels.length} channels.`);
 
-        // 4. Create initial Messages
+        // 5. Create initial Messages
         await Message.create([
             {
-                channelId: channels[0]._id,
+                groupId: group._id,
                 senderId: users[0]._id,
-                content: 'Welcome to our new server!',
-                type: 'text'
+                content: 'Welcome to the project! This group is for discussing Discord Clone development.',
             },
             {
-                channelId: channels[0]._id,
+                groupId: group._id,
                 senderId: users[1]._id,
-                content: 'Thanks Alice! Happy to be here.',
-                type: 'text'
+                content: 'Thanks Alice! Checking out the source code now.',
             }
         ]);
         console.log('Created initial messages.');
@@ -93,3 +101,4 @@ const seedDatabase = async () => {
 };
 
 seedDatabase();
+
