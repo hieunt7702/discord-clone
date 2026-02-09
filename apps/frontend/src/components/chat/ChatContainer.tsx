@@ -1,6 +1,6 @@
 import React from 'react';
-import MessageList from './MessageList';
-import MessageInput from './MessageInput';
+import MessageList from '@chat/MessageList';
+import MessageInput from '@chat/MessageInput';
 import { Hash, Bell, Pin, Users, Search, HelpCircle } from 'lucide-react';
 
 const ChatContainer = () => {

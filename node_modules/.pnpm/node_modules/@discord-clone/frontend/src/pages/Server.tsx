@@ -1,6 +1,6 @@
 import React from 'react';
-import MainLayout from '../components/layout/MainLayout';
-import ChatContainer from '../components/chat/ChatContainer';
+import MainLayout from '@layout/MainLayout';
+import ChatContainer from '@chat/ChatContainer';
 
 const Server = () => {
     return (

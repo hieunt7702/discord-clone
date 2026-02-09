@@ -1,6 +1,6 @@
 import React from 'react';
-import ServerSidebar from '../sidebar/ServerSidebar';
-import ChannelSidebar from '../sidebar/ChannelSidebar';
+import ServerSidebar from '@sidebar/ServerSidebar';
+import ChannelSidebar from '@sidebar/ChannelSidebar';
 
 interface MainLayoutProps {
     children: React.ReactNode;

@@ -1,45 +1,57 @@
 import { Server, Socket } from 'socket.io';
 import { Message, SocketEvents } from '@discord-clone/shared-types';
+import { verifyToken } from '@utils/auth';
+import MessageModel from '@models/Message';
+import UserModel from '@models/User';
 
 export const setupSocketHandlers = (io: Server) => {
+    // Authentication Middleware for Socket.IO
+    io.use((socket, next) => {
+        const token = socket.handshake.auth.token;
+        if (!token) return next(new Error('Authentication error'));
+
+        const decoded = verifyToken(token);
+        if (!decoded) return next(new Error('Authentication error'));
+
+        (socket as any).user = decoded;
+        next();
+    });
+
     io.on('connection', (socket: Socket) => {
-        console.log('User connected:', socket.id);
+        const user = (socket as any).user;
+        console.log('User connected:', user.userId);
 
-        socket.on('channel:join', (channelId: string) => {
-            socket.join(`channel:${channelId}`);
-            console.log(`User ${socket.id} joined channel ${channelId}`);
+        socket.on('join_group', (groupId: string) => {
+            socket.join(`group:${groupId}`);
+            console.log(`User ${user.userId} joined group ${groupId}`);
         });
 
-        socket.on('channel:leave', (channelId: string) => {
-            socket.leave(`channel:${channelId}`);
-            console.log(`User ${socket.id} left channel ${channelId}`);
-        });
+        socket.on('send_message', async (data) => {
+            try {
+                const dbUser = await UserModel.findById(user.userId);
+                const newMessage = await MessageModel.create({
+                    groupId: data.groupId,
+                    senderId: user.userId,
+                    content: data.content,
+                });
 
-        socket.on('message:send', (data) => {
-            const newMessage: Message = {
-                id: Math.random().toString(36).substr(2, 9),
-                channelId: data.channelId,
-                senderId: 'mock-user-id', // TODO: Get from socket auth
-                senderName: 'User',
-                content: data.content,
-                type: data.type,
-                fileUrl: data.fileUrl,
-                createdAt: new Date().toISOString(),
-            };
+                const messageDto: Message = {
+                    id: newMessage._id.toString(),
+                    groupId: data.groupId,
+                    senderId: user.userId,
+                    senderName: dbUser?.username || 'Unknown',
+                    content: data.content,
+                    createdAt: newMessage.createdAt.toISOString(),
+                };
 
-            io.to(`channel:${data.channelId}`).emit('message:new', newMessage);
-        });
-
-        socket.on('typing:start', (channelId: string) => {
-            socket.to(`channel:${channelId}`).emit('user:typing', {
-                userId: 'mock-user-id',
-                channelId,
-                username: 'User',
-            });
+                io.to(`group:${data.groupId}`).emit('new_message', messageDto);
+            } catch (err) {
+                console.error('Socket message error:', err);
+            }
         });
 
         socket.on('disconnect', () => {
-            console.log('User disconnected:', socket.id);
+            console.log('User disconnected:', user.userId);
         });
     });
 };

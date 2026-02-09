@@ -4,7 +4,11 @@ import { Server } from 'socket.io';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { setupSocketHandlers } from './socket';
+import passport from 'passport';
+import '@config/passport';
+import { setupSocketHandlers } from '@socket/index';
+import authRoutes from '@modules/auth/auth.routes';
+import groupRoutes from '@modules/groups/group.routes';
 
 dotenv.config();
 
@@ -19,8 +23,12 @@ const io = new Server(server, {
 
 app.use(cors());
 app.use(express.json());
+app.use(passport.initialize());
 
-// Routes (to be added)
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/groups', groupRoutes);
+
 app.get('/', (req, res) => {
     res.send('Discord Clone API');
 });
@@ -28,14 +36,14 @@ app.get('/', (req, res) => {
 // Socket handlers
 setupSocketHandlers(io);
 
-const PORT = process.env.PORT || 5000;
+const PORT = parseInt(process.env.PORT || '5000');
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/discord-clone';
 
 mongoose
     .connect(MONGO_URI)
     .then(() => {
         console.log('Connected to MongoDB');
-        server.listen(PORT, () => {
+        server.listen(PORT, '0.0.0.0', () => {
             console.log(`Server running on port ${PORT}`);
         });
     })

@@ -21,8 +21,44 @@
         "jsx": "react-jsx",
         "baseUrl": ".",
         "paths": {
-            "@/*": [
-                "src/*"
+            "@app/*": [
+                "src/app/*"
+            ],
+            "@pages/*": [
+                "src/pages/*"
+            ],
+            "@components/*": [
+                "src/components/*"
+            ],
+            "@layout/*": [
+                "src/components/layout/*"
+            ],
+            "@sidebar/*": [
+                "src/components/sidebar/*"
+            ],
+            "@chat/*": [
+                "src/components/chat/*"
+            ],
+            "@common/*": [
+                "src/components/common/*"
+            ],
+            "@hooks/*": [
+                "src/hooks/*"
+            ],
+            "@stores/*": [
+                "src/stores/*"
+            ],
+            "@services/*": [
+                "src/services/*"
+            ],
+            "@types/*": [
+                "src/types/*"
+            ],
+            "@utils/*": [
+                "src/utils/*"
+            ],
+            "@assets/*": [
+                "src/assets/*"
             ]
         }
     },

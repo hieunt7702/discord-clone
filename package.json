@@ -8,6 +8,7 @@
     "scripts": {
         "dev:backend": "pnpm --filter @discord-clone/backend dev",
         "dev:frontend": "pnpm --filter @discord-clone/frontend dev",
+        "db:seed": "pnpm --filter @discord-clone/backend seed",
         "build": "pnpm -r build"
     }
 }
