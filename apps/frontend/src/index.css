@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-discord-gray-300 text-white overflow-hidden;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-discord-gray-400;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-discord-gray-100 rounded-full;
+}
